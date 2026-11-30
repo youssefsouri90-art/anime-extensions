@@ -75,7 +75,12 @@ object CapSolver {
     private const val TAG = "CatflixCap"
 
     suspend fun getPass(client: OkHttpClient, wasmBytes: ByteArray): String {
-        cached?.let { (pass, exp) -> if (System.currentTimeMillis() < exp) { Log.d(TAG, "using cached pass"); return pass } }
+        cached?.let { (pass, exp) ->
+            if (System.currentTimeMillis() < exp) {
+                Log.d(TAG, "using cached pass")
+                return pass
+            }
+        }
 
         Log.d(TAG, "requesting challenge, wasmBytes.size=${wasmBytes.size}")
         val challengeReq = Request.Builder()
