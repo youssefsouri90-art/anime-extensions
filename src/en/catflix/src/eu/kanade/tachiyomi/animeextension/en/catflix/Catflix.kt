@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.animeextension.en.catflix
 
+import android.app.Application
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.AnimesPage
 import eu.kanade.tachiyomi.animesource.model.Hoster
@@ -15,6 +16,8 @@ import keiyoushi.utils.parseAs
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.lang.UnsupportedOperationException
 
 /**
@@ -149,6 +152,12 @@ abstract class Catflix : AnimeHttpSource() {
 
     // ============================ Video Links (STAGE 2: no cap-pass yet) =======
 
+    // Loaded once from assets/cap-hashwx.wasm (bundled in the APK; this is the
+    // real file served by catflix.mov/vendor/cap-hashwx.wasm?v=1).
+    private val hashwxWasm: ByteArray by lazy {
+        Injekt.get<Application>().assets.open("cap-hashwx.wasm").use { it.readBytes() }
+    }
+
     override suspend fun getHosterList(episode: SEpisode): List<Hoster> {
         // episode.url is "movie/<id>" or "tv/<id>/<season>/<ep>"
         val parts = episode.url.split("/")
@@ -161,10 +170,12 @@ abstract class Catflix : AnimeHttpSource() {
             "$edgeBase/sources?tmdbId=$tmdbId&type=tv&season=${parts[2]}&episode=${parts[3]}"
         }
 
-        // Deliberately no x-cap-pass header yet (stage 2). Expect HTTP 401
-        // {"error":{"code":"cap_required",...}} here — that confirms the
-        // request reaches edge.catflix.mov correctly. Stage 3 adds the solver.
-        val response = client.newCall(GET(url, headers)).awaitSuccess()
+        val capPass = CapSolver.getPass(client, hashwxWasm)
+        val request = GET(url, headers).newBuilder()
+            .addHeader("x-cap-pass", capPass)
+            .build()
+
+        val response = client.newCall(request).awaitSuccess()
         val sources = response.parseAs<CatflixSourcesResponse>().sources
 
         return sources.mapIndexed { i, s ->

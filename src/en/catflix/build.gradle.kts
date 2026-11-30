@@ -6,7 +6,7 @@ plugins {
 
 yuzono {
     name = "Catflix"
-    versionCode = 1
+    versionCode = 2
     contentWarning = ContentWarning.MIXED
     libVersion = "16"
 
@@ -18,4 +18,8 @@ yuzono {
     deeplink {
         path("/..*")
     }
+}
+
+dependencies {
+    implementation("com.dylibso.chicory:runtime:1.7.5")
 }
