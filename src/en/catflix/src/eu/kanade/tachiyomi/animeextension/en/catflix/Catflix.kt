@@ -43,8 +43,7 @@ abstract class Catflix : AnimeHttpSource() {
 
     // ============================== Popular =================================
 
-    override fun popularAnimeRequest(page: Int): Request =
-        GET("$tmdbBase/discover/movie?api_key=$tmdbKey&sort_by=popularity.desc&page=$page", headers)
+    override fun popularAnimeRequest(page: Int): Request = GET("$tmdbBase/discover/movie?api_key=$tmdbKey&sort_by=popularity.desc&page=$page", headers)
 
     override fun popularAnimeParse(response: Response): AnimesPage {
         val list = response.parseAs<TmdbSearchResponse>().results
@@ -54,8 +53,7 @@ abstract class Catflix : AnimeHttpSource() {
 
     // ============================== Latest ===================================
 
-    override fun latestUpdatesRequest(page: Int): Request =
-        GET("$tmdbBase/discover/tv?api_key=$tmdbKey&sort_by=first_air_date.desc&page=$page", headers)
+    override fun latestUpdatesRequest(page: Int): Request = GET("$tmdbBase/discover/tv?api_key=$tmdbKey&sort_by=first_air_date.desc&page=$page", headers)
 
     override fun latestUpdatesParse(response: Response): AnimesPage {
         val list = response.parseAs<TmdbSearchResponse>().results
@@ -72,8 +70,7 @@ abstract class Catflix : AnimeHttpSource() {
         return super.getSearchAnime(page, query, filters)
     }
 
-    override fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request =
-        GET("$tmdbBase/search/multi?api_key=$tmdbKey&query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page", headers)
+    override fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request = GET("$tmdbBase/search/multi?api_key=$tmdbKey&query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page", headers)
 
     override fun searchAnimeParse(response: Response): AnimesPage {
         val list = response.parseAs<TmdbSearchResponse>().results
@@ -90,8 +87,7 @@ abstract class Catflix : AnimeHttpSource() {
 
     // =========================== Anime Details ================================
 
-    override fun animeDetailsRequest(anime: SAnime): Request =
-        GET("$tmdbBase/${anime.url}?api_key=$tmdbKey", headers)
+    override fun animeDetailsRequest(anime: SAnime): Request = GET("$tmdbBase/${anime.url}?api_key=$tmdbKey", headers)
 
     override fun getAnimeUrl(anime: SAnime): String = "$baseUrl/${anime.url}"
 

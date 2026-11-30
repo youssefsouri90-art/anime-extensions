@@ -1,21 +1,21 @@
 import io.github.keiyoushi.gradle.api.ContentWarning
 
 plugins {
-	alias(kei.plugins.extension)
+    alias(kei.plugins.extension)
 }
 
 yuzono {
-	name = "Catflix"
-	versionCode = 1
-	contentWarning = ContentWarning.MIXED
-	libVersion = "16"
+    name = "Catflix"
+    versionCode = 1
+    contentWarning = ContentWarning.MIXED
+    libVersion = "16"
 
-	source {
-		lang = "en"
-		baseUrl = "https://catflix.mov"
-	}
+    source {
+        lang = "en"
+        baseUrl = "https://catflix.mov"
+    }
 
-	deeplink {
-		path("/..*")
-	}
+    deeplink {
+        path("/..*")
+    }
 }
