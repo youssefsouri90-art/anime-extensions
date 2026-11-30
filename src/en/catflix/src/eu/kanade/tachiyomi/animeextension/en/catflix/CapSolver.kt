@@ -46,8 +46,8 @@ object CapSolver {
     @Serializable
     class ChallengePayload(
         val c: String, // 64 hex chars = 32-byte seed
-        val d: Long,   // difficulty divisor
-        val n: Long,   // nonce search space size
+        val d: Long, // difficulty divisor
+        val n: Long, // nonce search space size
     )
 
     @Serializable
