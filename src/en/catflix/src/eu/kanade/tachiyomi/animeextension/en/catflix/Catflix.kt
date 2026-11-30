@@ -155,34 +155,53 @@ abstract class Catflix : AnimeHttpSource() {
     // Loaded once from assets/cap-hashwx.wasm (bundled in the APK; this is the
     // real file served by catflix.mov/vendor/cap-hashwx.wasm?v=1).
     private val hashwxWasm: ByteArray by lazy {
-        Injekt.get<Application>().assets.open("cap-hashwx.wasm").use { it.readBytes() }
+        android.util.Log.d("CatflixCap", "loading cap-hashwx.wasm from assets...")
+        try {
+            val app = uy.kohesive.injekt.Injekt.get<android.app.Application>()
+            android.util.Log.d("CatflixCap", "got Application: $app")
+            val bytes = app.assets.open("cap-hashwx.wasm").use { it.readBytes() }
+            android.util.Log.d("CatflixCap", "loaded wasm asset, size=${bytes.size}")
+            bytes
+        } catch (e: Throwable) {
+            android.util.Log.e("CatflixCap", "FAILED to load cap-hashwx.wasm asset", e)
+            throw e
+        }
     }
 
     override suspend fun getHosterList(episode: SEpisode): List<Hoster> {
-        // episode.url is "movie/<id>" or "tv/<id>/<season>/<ep>"
-        val parts = episode.url.split("/")
-        val type = parts[0]
-        val tmdbId = parts[1]
+        android.util.Log.d("CatflixCap", "getHosterList called for episode.url=${episode.url}")
+        try {
+            // episode.url is "movie/<id>" or "tv/<id>/<season>/<ep>"
+            val parts = episode.url.split("/")
+            val type = parts[0]
+            val tmdbId = parts[1]
 
-        val url = if (type == "movie") {
-            "$edgeBase/sources?tmdbId=$tmdbId&type=movie"
-        } else {
-            "$edgeBase/sources?tmdbId=$tmdbId&type=tv&season=${parts[2]}&episode=${parts[3]}"
-        }
+            val url = if (type == "movie") {
+                "$edgeBase/sources?tmdbId=$tmdbId&type=movie"
+            } else {
+                "$edgeBase/sources?tmdbId=$tmdbId&type=tv&season=${parts[2]}&episode=${parts[3]}"
+            }
+            android.util.Log.d("CatflixCap", "sources url: $url")
 
-        val capPass = CapSolver.getPass(client, hashwxWasm)
-        val request = GET(url, headers).newBuilder()
-            .addHeader("x-cap-pass", capPass)
-            .build()
+            val capPass = CapSolver.getPass(client, hashwxWasm)
+            android.util.Log.d("CatflixCap", "got cap pass, len=${capPass.length}")
+            val request = GET(url, headers).newBuilder()
+                .addHeader("x-cap-pass", capPass)
+                .build()
 
-        val response = client.newCall(request).awaitSuccess()
-        val sources = response.parseAs<CatflixSourcesResponse>().sources
+            val response = client.newCall(request).awaitSuccess()
+            val sources = response.parseAs<CatflixSourcesResponse>().sources
+            android.util.Log.d("CatflixCap", "sources.size=${sources.size}")
 
-        return sources.mapIndexed { i, s ->
-            Hoster(
-                hosterUrl = s.url ?: "",
-                hosterName = s.quality ?: "Server ${i + 1}",
-            )
+            return sources.mapIndexed { i, s ->
+                Hoster(
+                    hosterUrl = s.url ?: "",
+                    hosterName = s.quality ?: "Server ${i + 1}",
+                )
+            }
+        } catch (e: Throwable) {
+            android.util.Log.e("CatflixCap", "getHosterList FAILED", e)
+            throw e
         }
     }
 
