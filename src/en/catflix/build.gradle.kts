@@ -23,3 +23,9 @@ yuzono {
 dependencies {
     implementation("com.dylibso.chicory:runtime:1.7.5")
 }
+
+android {
+    defaultConfig {
+        minSdk = 26
+    }
+}
